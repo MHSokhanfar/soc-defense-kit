@@ -1,0 +1,9 @@
+`comment("Template hunting query for potential DNS tunneling / high-entropy subdomain volume. Replace index and sourcetype with your environment or CIM Network_Resolution datamodel before production use.")`
+index=dns sourcetype=stream:dns earliest=-1h
+| eval query=lower(query)
+| rex field=query "(?<subdomain>[^.]+)\.(?<root_domain>[^.]+\.[^.]+)$"
+| eval q_len=len(query)
+| where q_len > 45
+| stats dc(query) as unique_queries, count as total_queries, avg(q_len) as avg_len by src_ip, root_domain
+| where unique_queries >= 25 AND avg_len >= 40
+| sort - unique_queries

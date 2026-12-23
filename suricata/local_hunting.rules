@@ -1,0 +1,6 @@
+# Sanitized Suricata 8 sticky-buffer templates using RFC 2606 (.invalid) placeholders.
+# Validate before deployment: suricata -T -S local_hunting.rules -c /etc/suricata/suricata.yaml
+# Replace test domains with verified IOCs from your threat intelligence workflow (e.g., SoTI).
+
+alert tls $HOME_NET any -> $EXTERNAL_NET any (msg:"LOCAL Hunting TLS SNI Match Template"; flow:established,to_server; tls.sni; content:"example-c2-test.invalid"; nocase; sid:1000101; rev:1;)
+alert dns $HOME_NET any -> any any (msg:"LOCAL Hunting DNS Query Match Template"; dns.query; content:"example-c2-test.invalid"; nocase; sid:1000102; rev:1;)

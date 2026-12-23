@@ -1,0 +1,51 @@
+name: Validate Rules
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate-sigma-and-files:
+    name: Validate Sigma YAML & Repo Hygiene
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Install PyYAML
+        run: pip install pyyaml
+
+      - name: Validate Sigma YAML rules
+        run: |
+          python - <<'PY'
+          import glob, re, sys, yaml
+
+          uuid_re = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$")
+          files = sorted(glob.glob("sigma/*.yml"))
+          if not files:
+              sys.exit("No Sigma YAML files found.")
+
+          for path in files:
+              with open(path, "r", encoding="utf-8") as fh:
+                  data = yaml.safe_load(fh)
+              for key in ("title", "logsource", "detection"):
+                  if key not in data or not data[key]:
+                      sys.exit(f"{path}: missing required key '{key}'")
+              if "condition" not in data["detection"]:
+                  sys.exit(f"{path}: missing detection.condition")
+              if "id" in data and not uuid_re.match(str(data["id"])):
+                  sys.exit(f"{path}: id is not a valid UUIDv4")
+              print(f"OK: {path}")
+          PY

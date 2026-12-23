@@ -1,0 +1,32 @@
+title: Suspicious Encoded PowerShell Execution
+id: 7b8f3372-eb3c-45dc-bc8a-3da703df4730
+status: experimental
+description: Detects PowerShell invocations using encoded command flags often seen in staging or living-off-the-land execution. Tune known admin automation before enabling alerting.
+references:
+    - https://attack.mitre.org/techniques/T1059/001/
+author: Mohammad Hossein Sokhanfar
+date: 2026-12-23
+tags:
+    - attack.execution
+    - attack.t1059.001
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection_img:
+        - Image|endswith:
+              - '\powershell.exe'
+              - '\pwsh.exe'
+        - OriginalFileName:
+              - 'PowerShell.EXE'
+              - 'pwsh.dll'
+    selection_flag:
+        CommandLine|windash|contains:
+            - ' -enc '
+            - ' -encodedcommand '
+            - ' -e '
+    condition: all of selection_*
+falsepositives:
+    - Legitimate configuration management scripts and software deployment tools
+    - Administrative automation pipelines using base64-encoded commands
+level: medium
