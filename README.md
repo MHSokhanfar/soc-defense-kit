@@ -53,7 +53,7 @@ sigma check sigma/win_susp_encoded_powershell.yml
 
 # Convert Sigma rule to Splunk SPL (requires pySigma + Splunk backend)
 sigma convert -t splunk -p sysmon sigma/win_susp_encoded_powershell.yml
-```
+> ```
 
 ---
 
